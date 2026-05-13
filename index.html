@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Aprendendo Matemática</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(180deg,#6dd5ff,#8b7dff);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+}
+
+.app{
+    width:100%;
+    max-width:430px;
+    background:white;
+    border-radius:30px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    position:relative;
+}
+
+.screen{
+    display:none;
+    padding:25px;
+}
+
+.screen.active{
+    display:block;
+}
+
+.title{
+    text-align:center;
+    color:#ff4f7b;
+    font-size:32px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#666;
+    margin-bottom:20px;
+    font-size:17px;
+}
+
+.input{
+    width:100%;
+    padding:16px;
+    border:none;
+    background:#f2f4ff;
+    border-radius:18px;
+    font-size:18px;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.avatar-area{
+    display:flex;
+    gap:15px;
+    justify-content:center;
+    margin-bottom:25px;
+}
+
+.avatar{
+    width:100px;
+    height:100px;
+    border-radius:25px;
+    background:#f2f4ff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:50px;
+    cursor:pointer;
+    transition:0.2s;
+    border:4px solid transparent;
+}
+
+.avatar.selected{
+    border-color:#6c63ff;
+    transform:scale(1.05);
+}
+
+.btn{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:18px;
+    background:#6c63ff;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.difficulty-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.diff-btn{
+    border:none;
+    padding:18px;
+    border-radius:18px;
+    color:white;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.easy{
+    background:#22c55e;
+}
+
+.medium{
+    background:#f59e0b;
+}
+
+.hard{
+    background:#ef4444;
+}
+
+.operation-selector{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.operation-btn{
+    border:none;
+    padding:10px 14px;
+    border-radius:14px;
+    background:#ececff;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:bold;
+}
+
+.operation-btn.active{
+    background:#6c63ff;
+    color:white;
+}
+
+.player{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.player-avatar{
+    font-size:35px;
+}
+
+.player-name{
+    font-weight:bold;
+    color:#444;
+}
+
+.question{
+    text-align:center;
+    font-size:42px;
+    font-weight:bold;
+    color:#333;
+    margin:30px 0;
+}
+
+.blank{
+    display:inline-block;
+    min-width:70px;
+    color:#6c63ff;
+}
+
+.options{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.option{
+    width:80px;
+    height:80px;
+    border-radius:22px;
+    background:linear-gradient(135deg,#ff7b54,#ffb26b);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    font-size:28px;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 8px 15px rgba(0,0,0,0.15);
+    transition:0.2s;
+}
+
+.option:hover{
+    transform:scale(1.08);
+}
+
+.message{
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    min-height:50px;
+    margin-top:25px;
+}
+
+.correct{
+    color:#16a34a;
+}
+
+.wrong{
+    color:#ef4444;
+}
+
+.score{
+    text-align:center;
+    margin-top:15px;
+    font-size:20px;
+    color:#444;
+    font-weight:bold;
+}
+
+.ranking-item{
+    background:#f5f7ff;
+    border-radius:18px;
+    padding:15px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.rank-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.rank-avatar{
+    font-size:35px;
+}
+
+.rank-name{
+    font-weight:bold;
+    color:#444;
+}
+
+.rank-score{
+    font-weight:bold;
+    color:#6c63ff;
+}
+
+.back-btn{
+    background:#ff4f7b;
+}
+
+@media(max-width:480px){
+
+    .question{
+        font-size:34px;
+    }
+
+    .option{
+        width:70px;
+        height:70px;
+        font-size:24px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- LOGIN -->
+
+<div class="screen active" id="loginScreen">
+
+    <div class="title">
+        📚 Aprendendo Matemática
+    </div>
+
+    <div class="subtitle">
+        Escolha seu nome e avatar
+    </div>
+
+    <input 
+        type="text"
+        id="playerName"
+        class="input"
+        placeholder="Digite seu nome"
+    >
+
+    <div class="avatar-area">
+
+        <div class="avatar selected" data-avatar="👦">
+            👦
+        </div>
+
+        <div class="avatar" data-avatar="👧">
+            👧
+        </div>
+
+    </div>
+
+    <button class="btn" onclick="goToDifficulty()">
+        Começar 🚀
+    </button>
+
+    <button class="btn back-btn" onclick="openRanking()">
+        🏆 Ranking
+    </button>
+
+</div>
+
+<!-- DIFICULDADE -->
+
+<div class="screen" id="difficultyScreen">
+
+    <div class="title">
+        Escolha a dificuldade
+    </div>
+
+    <div class="difficulty-buttons">
+
+        <button class="diff-btn easy" onclick="startGame('easy')">
+            Fácil 😊
+        </button>
+
+        <button class="diff-btn medium" onclick="startGame('medium')">
+            Médio 😎
+        </button>
+
+        <button class="diff-btn hard" onclick="startGame('hard')">
+            Difícil 🔥
+        </button>
+
+    </div>
+
+</div>
+
+<!-- GAME -->
+
+<div class="screen" id="gameScreen">
+
+    <div class="player">
+
+        <div class="player-avatar" id="showAvatar">
+            👦
+        </div>
+
+        <div class="player-name" id="showName">
+            Jogador
+        </div>
+
+    </div>
+
+    <div class="operation-selector">
+
+        <button class="operation-btn active" data-op="+">
+            ➕ Mais
+        </button>
+
+        <button class="operation-btn" data-op="-">
+            ➖ Menos
+        </button>
+
+        <button class="operation-btn" data-op="*">
+            ✖ Multiplicação
+        </button>
+
+        <button class="operation-btn" data-op="/">
+            ➗ Divisão
+        </button>
+
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="message" id="message"></div>
+
+    <div class="score" id="score">
+        Pontos: 0
+    </div>
+
+    <button class="btn" onclick="generateQuestion()">
+        Próxima Conta
+    </button>
+
+    <button class="btn back-btn" onclick="openRanking()">
+        🏆 Ver Ranking
+    </button>
+
+</div>
+
+<!-- RANKING -->
+
+<div class="screen" id="rankingScreen">
+
+    <div class="title">
+        🏆 Ranking
+    </div>
+
+    <div id="rankingList"></div>
+
+    <button class="btn" onclick="backHome()">
+        Voltar
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+let selectedAvatar = "👦";
+let playerName = "";
+let difficulty = "easy";
+let currentOperation = "+";
+let correctAnswer = 0;
+let score = 0;
+
+const rankings =
+JSON.parse(localStorage.getItem("mathRanking")) || [];
+
+document.querySelectorAll(".avatar").forEach(avatar=>{
+
+    avatar.addEventListener("click",()=>{
+
+        document.querySelectorAll(".avatar")
+        .forEach(a=>a.classList.remove("selected"));
+
+        avatar.classList.add("selected");
+
+        selectedAvatar = avatar.dataset.avatar;
+
+    });
+
+});
+
+function showScreen(id){
+
+    document.querySelectorAll(".screen")
+    .forEach(screen=>screen.classList.remove("active"));
+
+    document.getElementById(id)
+    .classList.add("active");
+
+}
+
+function goToDifficulty(){
+
+    const name =
+    document.getElementById("playerName").value;
+
+    if(name.trim() === ""){
+
+        alert("Digite seu nome");
+
+        return;
+
+    }
+
+    playerName = name;
+
+    showScreen("difficultyScreen");
+
+}
+
+function startGame(diff){
+
+    difficulty = diff;
+
+    score = 0;
+
+    document.getElementById("score")
+    .innerHTML = "Pontos: 0";
+
+    document.getElementById("showName")
+    .innerHTML = playerName;
+
+    document.getElementById("showAvatar")
+    .innerHTML = selectedAvatar;
+
+    showScreen("gameScreen");
+
+    generateQuestion();
+
+}
+
+document.querySelectorAll(".operation-btn")
+.forEach(btn=>{
+
+    btn.addEventListener("click",()=>{
+
+        document.querySelectorAll(".operation-btn")
+        .forEach(b=>b.classList.remove("active"));
+
+        btn.classList.add("active");
+
+        currentOperation = btn.dataset.op;
+
+        generateQuestion();
+
+    });
+
+});
+
+function getDifficultyRange(){
+
+    if(difficulty === "easy"){
+        return 10;
+    }
+
+    if(difficulty === "medium"){
+        return 30;
+    }
+
+    return 80;
+
+}
+
+function generateQuestion(){
+
+    document.getElementById("message")
+    .innerHTML = "";
+
+    const max = getDifficultyRange();
+
+    let a,b,total;
+
+    if(currentOperation === "+"){
+
+        a = rand(max);
+        b = rand(max);
+
+        total = a + b;
+
+        correctAnswer = b;
+
+        question.innerHTML =
+        `${a} + <span class="blank" id="blank">___</span> = ${total}`;
+
+    }
+
+    if(currentOperation === "-"){
+
+        total = rand(max);
+
+        b = rand(max);
+
+        a = total + b;
+
+        correctAnswer = b;
+
+        question.innerHTML =
+        `${a} - <span class="blank" id="blank">___</span> = ${total}`;
+
+    }
+
+    if(currentOperation === "*"){
+
+        a = rand(Math.floor(max/5));
+        b = rand(Math.floor(max/5));
+
+        total = a * b;
+
+        correctAnswer = b;
+
+        question.innerHTML =
+        `${a} × <span class="blank" id="blank">___</span> = ${total}`;
+
+    }
+
+    if(currentOperation === "/"){
+
+        b = rand(Math.floor(max/5));
+
+        total = rand(Math.floor(max/5));
+
+        a = b * total;
+
+        correctAnswer = b;
+
+        question.innerHTML =
+        `${a} ÷ <span class="blank" id="blank">___</span> = ${total}`;
+
+    }
+
+    createOptions();
+
+}
+
+function createOptions(){
+
+    let options = [
+
+        correctAnswer,
+
+        correctAnswer + rand(5),
+
+        Math.max(1,correctAnswer-rand(4))
+
+    ];
+
+    options = [...new Set(options)];
+
+    while(options.length < 3){
+
+        options.push(rand(20));
+
+    }
+
+    options.sort(()=>Math.random()-0.5);
+
+    const container =
+    document.getElementById("options");
+
+    container.innerHTML = "";
+
+    options.forEach(option=>{
+
+        const div =
+        document.createElement("div");
+
+        div.classList.add("option");
+
+        div.innerHTML = option;
+
+        div.onclick = ()=>{
+
+            checkAnswer(option);
+
+        };
+
+        container.appendChild(div);
+
+    });
+
+}
+
+function checkAnswer(value){
+
+    const blank =
+    document.getElementById("blank");
+
+    blank.innerHTML = value;
+
+    if(value === correctAnswer){
+
+        document.getElementById("message")
+        .innerHTML = "🎉 Você acertou!";
+
+        document.getElementById("message")
+        .className = "message correct";
+
+        score += 10;
+
+        updateScore();
+
+        saveRanking();
+
+    }else{
+
+        document.getElementById("message")
+        .innerHTML =
+        "❌ Você errou!";
+
+        document.getElementById("message")
+        .className =
+        "message wrong";
+
+        setTimeout(()=>{
+
+            blank.innerHTML = "___";
+
+        },700);
+
+    }
+
+}
+
+function updateScore(){
+
+    document.getElementById("score")
+    .innerHTML = `Pontos: ${score}`;
+
+}
+
+function saveRanking(){
+
+    const exists =
+    rankings.find(r=>r.name === playerName);
+
+    if(exists){
+
+        if(score > exists.score){
+
+            exists.score = score;
+
+        }
+
+    }else{
+
+        rankings.push({
+
+            name:playerName,
+            avatar:selectedAvatar,
+            score:score
+
+        });
+
+    }
+
+    rankings.sort((a,b)=>b.score-a.score);
+
+    localStorage.setItem(
+        "mathRanking",
+        JSON.stringify(rankings)
+    );
+
+}
+
+function openRanking(){
+
+    showScreen("rankingScreen");
+
+    const list =
+    document.getElementById("rankingList");
+
+    list.innerHTML = "";
+
+    if(rankings.length === 0){
+
+        list.innerHTML =
+        "<p style='text-align:center'>Nenhum jogador ainda</p>";
+
+        return;
+
+    }
+
+    rankings.forEach((item,index)=>{
+
+        list.innerHTML += `
+
+        <div class="ranking-item">
+
+            <div class="rank-left">
+
+                <div class="rank-avatar">
+                    ${item.avatar}
+                </div>
+
+                <div class="rank-name">
+                    ${index+1}º ${item.name}
+                </div>
+
+            </div>
+
+            <div class="rank-score">
+                ${item.score} pts
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+function backHome(){
+
+    showScreen("loginScreen");
+
+}
+
+function rand(max){
+
+    return Math.floor(Math.random()*max)+1;
+
+}
+
+</script>
+
+</body>
+</html>
